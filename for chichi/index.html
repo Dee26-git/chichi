@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Chichi — Feel Better Soon</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter & Plus Jakarta Sans Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#030712',
+                        midnight: '#070B14',
+                        deepblue: '#0a1428',
+                        sapphire: {
+                            300: '#93C5FD',
+                            400: '#60A5FA',
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                            900: '#1E3A8A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Deep obsidian & sapphire theme (zero pink) */
+        body {
+            background-color: #030712;
+            color: #E2E8F0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Ambient sapphire radial glow */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.18) 0%, rgba(37, 99, 235, 0.07) 45%, rgba(3, 7, 18, 0) 78%);
+        }
+
+        /* Glassmorphic midnight card */
+        .midnight-card {
+            background: linear-gradient(160deg, rgba(10, 20, 40, 0.85) 0%, rgba(3, 7, 18, 0.95) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.18);
+            box-shadow: 0 14px 38px -10px rgba(0, 0, 0, 0.88), inset 0 1px 0 0 rgba(96, 165, 250, 0.14);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .midnight-card-active {
+            border-color: rgba(59, 130, 246, 0.55);
+            box-shadow: 0 0 30px -6px rgba(59, 130, 246, 0.32), inset 0 1px 0 0 rgba(96, 165, 250, 0.25);
+        }
+
+        /* Featured get-well card */
+        .care-card {
+            background: linear-gradient(155deg, rgba(15, 31, 61, 0.9) 0%, rgba(4, 10, 24, 0.96) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            box-shadow: 0 16px 40px -12px rgba(29, 78, 216, 0.28), inset 0 1px 0 0 rgba(147, 197, 253, 0.2);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* Restricted vault card */
+        .vault-card {
+            background: linear-gradient(145deg, rgba(10, 20, 40, 0.9) 0%, rgba(3, 7, 18, 0.96) 100%);
+            border: 1px dashed rgba(59, 130, 246, 0.38);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.9);
+        }
+
+        .vault-card:hover, .vault-card:active {
+            border-style: solid;
+            border-color: rgba(96, 165, 250, 0.68);
+            box-shadow: 0 0 26px -5px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Gentle fade-in sequence */
+        @keyframes softFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-up-1 { animation: softFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .fade-up-2 { animation: softFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+        .fade-up-3 { animation: softFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+        .fade-up-4 { animation: softFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+        .fade-up-5 { animation: softFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+
+        /* Smooth view transition */
+        .view-panel {
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Smooth card content reveal */
+        .reveal-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, margin-top 0.35s ease;
+        }
+
+        .reveal-card.open .reveal-content {
+            max-height: 220px;
+            opacity: 1;
+            margin-top: 0.75rem;
+        }
+
+        .reveal-card .chevron-icon {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-card.open .chevron-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-blue-500/30 selection:text-blue-200">
+
+    <!-- Subtle Animated Starlight & Sapphire Dust Canvas -->
+    <canvas id="starlightCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Top Ambient Blue Glow -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
+
+    <!-- =====================================================================
+         VIEW 1: MAIN HOMEPAGE (CRUSH / LOW-KEY EDITION)
+         ===================================================================== -->
+    <main id="homeView" class="view-panel relative z-10 max-w-md mx-auto px-5 pt-9 pb-16 flex flex-col gap-6">
+
+        <!-- Header Badge -->
+        <header class="flex items-center justify-between fade-up-1">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/70 border border-blue-400/25 text-[11px] font-semibold tracking-wider text-blue-300 uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                <span>FOR CHICHI</span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium tracking-wider uppercase">Level 01</span>
+        </header>
+
+        <!-- Featured Get-Well Care Note -->
+        <section class="care-card rounded-3xl p-6 relative overflow-hidden fade-up-2">
+            <div class="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-blue-400/70 to-transparent"></div>
+            <div class="flex items-center gap-2.5 text-blue-300 mb-3">
+                <div class="w-7 h-7 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                    </svg>
+                </div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-blue-300">A kama message for you</span>
+            </div>
+
+            <p class="text-slate-100 text-[15px] leading-relaxed font-normal">
+                Hey Chichi, I know you’re not feeling too well, so I decided to make this in hopes of making you feel a little better.
+            </p>
+            <p class="text-slate-300 text-[14.5px] leading-relaxed mt-2.5">
+                I wish I could satisfy your sweet-tooth cravings right now, though unfortunately at the moment I can’t—I promise I’ll make it up to you. 💙
+            </p>
+        </section>
+
+        <!-- Understated Hero Card -->
+        <section class="midnight-card rounded-3xl p-7 fade-up-3">
+            <div class="mb-3.5 flex items-center gap-2 text-blue-400">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+                <span class="text-xs font-semibold uppercase tracking-widest text-blue-400/90">A Quiet Note</span>
+            </div>
+
+            <h1 class="font-display text-[26px] sm:text-[28px] font-semibold tracking-tight leading-snug bg-gradient-to-r from-white via-blue-100 to-blue-300 bg-clip-text text-transparent mb-3.5">
+                You’re my favorite being.
+            </h1>
+
+            <p class="text-slate-300 text-[14.5px] leading-relaxed">
+                You mentioned that the best surprises are the ones you never see coming—and that it’s really the thought behind them that hits different.
+            </p>
+            <p class="text-slate-400 text-[14px] leading-relaxed mt-3">
+                So I decided to put this together for you. Rest up, take it easy, and I hope it brings a small smile to your day.
+            </p>
+        </section>
+
+        <!-- Interactive Reveal Cards Section -->
+        <section class="flex flex-col gap-3.5 fade-up-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                    Notes Worth Keeping
+                </h2>
+                <span id="tapCounter" class="text-xs text-blue-400/80 font-medium">Tap to reveal</span>
+            </div>
+
+            <!-- Card 01: The Namesake -->
+            <button type="button" onclick="toggleReveal(this)" class="reveal-card midnight-card rounded-2xl p-5 text-left w-full transition-all duration-300 hover:border-blue-400/40 focus:outline-none">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/25 flex items-center justify-center text-blue-400 shrink-0 font-display text-xs font-semibold">
+                            01
+                        </div>
+                        <div>
+                            <h3 class="font-display text-[15px] font-semibold text-slate-100">My Namesake</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Dalitso &amp; Chichi — two blessings</p>
+                        </div>
+                    </div>
+                    <svg class="chevron-icon w-4 h-4 text-blue-400/70 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div class="reveal-content">
+                    <p class="text-sm text-slate-300 leading-relaxed pt-2 border-t border-blue-500/15">
+                        Two blessings clicking from the names alone wasn’t even planned—it just happened naturally. Talking to you has easily become one of my favorite parts of the day.
+                    </p>
+                </div>
+            </button>
+
+            <!-- Card 02: Hyper Low-Key -->
+            <button type="button" onclick="toggleReveal(this)" class="reveal-card midnight-card rounded-2xl p-5 text-left w-full transition-all duration-300 hover:border-blue-400/40 focus:outline-none">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/25 flex items-center justify-center text-blue-400 shrink-0 font-display text-xs font-semibold">
+                            02
+                        </div>
+                        <div>
+                            <h3 class="font-display text-[15px] font-semibold text-slate-100">Hyper Low-Key</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Calm, grounded, and observant</p>
+                        </div>
+                    </div>
+                    <svg class="chevron-icon w-4 h-4 text-blue-400/70 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div class="reveal-content">
+                    <p class="text-sm text-slate-300 leading-relaxed pt-2 border-t border-blue-500/15">
+                        There’s something genuinely refreshing about someone who doesn’t need crowds or loud energy to stand out. Two subtle people in the same space just makes sense.
+                    </p>
+                </div>
+            </button>
+
+            <!-- Card 03: Real Loyalty & Depth -->
+            <button type="button" onclick="toggleReveal(this)" class="reveal-card midnight-card rounded-2xl p-5 text-left w-full transition-all duration-300 hover:border-blue-400/40 focus:outline-none">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/25 flex items-center justify-center text-blue-400 shrink-0 font-display text-xs font-semibold">
+                            03
+                        </div>
+                        <div>
+                            <h3 class="font-display text-[15px] font-semibold text-slate-100">Real Loyalty &amp; Depth</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Thoughtful, sincere, and genuine</p>
+                        </div>
+                    </div>
+                    <svg class="chevron-icon w-4 h-4 text-blue-400/70 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div class="reveal-content">
+                    <p class="text-sm text-slate-300 leading-relaxed pt-2 border-t border-blue-500/15">
+                        You’re observant, selective with your energy, and loyal when you care. That kind of maturity is rare and it deserves to be respected without any pressure or rush.
+                    </p>
+                </div>
+            </button>
+        </section>
+
+        <!-- Linked Classified / Restricted Vault Button -->
+        <section class="fade-up-5 mt-1">
+            <div class="flex items-center justify-between px-1 mb-2.5">
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Next Tier</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-950/70 border border-blue-500/30 text-[10px] font-semibold tracking-wider text-blue-300 uppercase">
+                    LOCKED &bull; LEVEL 2
+                </span>
+            </div>
+
+            <a href="#restricted" onclick="navigateTo('restricted', event)" class="vault-card rounded-2xl p-5 flex items-center justify-between gap-4 transition-all duration-300 group block">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-500/10 border border-blue-400/25 flex items-center justify-center text-blue-400 shrink-0 group-hover:bg-blue-500/20 group-hover:text-blue-300 transition-colors">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-[15px] font-semibold text-white group-hover:text-blue-200 transition-colors">
+                            This is how I truly feel about you.
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-blue-400/70 group-hover:translate-x-1 transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="text-center pt-2 fade-up-5">
+            <p class="text-xs text-slate-500 tracking-wide">
+                 Feel better soon, Chichi
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- =====================================================================
+         VIEW 2: LINKED RESTRICTED PAGE (ACCESS DENIED // STATUS CHECK)
+         ===================================================================== -->
+    <section id="restrictedView" class="view-panel hidden relative z-10 max-w-md mx-auto px-5 min-h-screen flex flex-col justify-center py-12">
+
+        <div class="midnight-card midnight-card-active rounded-3xl p-7 sm:p-8 text-center relative overflow-hidden">
+            <!-- Subtle top sapphire accent bar -->
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-80"></div>
+
+            <!-- Status Pill -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/75 border border-blue-400/30 text-[11px] font-semibold tracking-wider text-blue-300 uppercase mb-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span>
+                <span>Sorry chichi but ACCESS DENIED!</span>
+            </div>
+
+            <!-- Glowing Sapphire Lock Emblem -->
+            <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-blue-500/10 border border-blue-400/35 flex items-center justify-center text-blue-400 shadow-[0_0_30px_rgba(59,130,246,0.35)]">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+
+            <!-- Restricted Headline -->
+            <h1 class="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-white leading-snug mb-3.5">
+                Your current status does not permit you to view this.
+            </h1>
+
+            <!-- Warm, Witty, Zero-Pressure Subtext -->
+            <p class="text-slate-300 text-[14.5px] leading-relaxed mb-6">
+                Sooo this will open when certain criterias are met. lol sorry
+            </p>
+
+            <!-- Clearance Metadata Box -->
+            <div class="rounded-2xl bg-slate-950/80 border border-blue-500/20 p-4 mb-7 text-left flex flex-col gap-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">User</span>
+                    <span class="text-slate-200 font-medium">Ba Namesake</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Current Clearance</span>
+                    <span class="text-blue-300 font-medium">Level 01 &bull; Low-Key Crush</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Required Clearance</span>
+                    <span class="text-slate-400 font-medium">Level 02 &bull; Official Girlfriend</span>
+                </div>
+            </div>
+
+            <!-- Return to Main Page Button -->
+            <a href="#home" onclick="navigateTo('home', event)" class="w-full py-3.5 px-5 rounded-2xl bg-blue-600/20 hover:bg-blue-600/30 active:bg-blue-600/35 border border-blue-400/40 text-blue-200 hover:text-white font-display text-sm font-medium inline-flex items-center justify-center gap-2 transition-all shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)]">
+                <span>&larr; Return to Main Page</span>
+            </a>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-6">
+            Good things take time &bull; Dalitso
+        </p>
+
+    </section>
+
+    <script>
+        /**
+         * Toggle individual appreciation cards smoothly
+         */
+        function toggleReveal(cardElement) {
+            try {
+                const isOpen = cardElement.classList.contains('open');
+                if (isOpen) {
+                    cardElement.classList.remove('open', 'midnight-card-active');
+                } else {
+                    cardElement.classList.add('open', 'midnight-card-active');
+                    const rect = cardElement.getBoundingClientRect();
+                    triggerPulseParticles(rect.left + rect.width / 2, rect.top + 30, 10);
+                }
+
+                const openCount = document.querySelectorAll('.reveal-card.open').length;
+                const counterLabel = document.getElementById('tapCounter');
+                if (openCount === 0) {
+                    counterLabel.textContent = 'Tap to reveal';
+                } else if (openCount === 3) {
+                    counterLabel.textContent = 'All 3 revealed';
+                } else {
+                    counterLabel.textContent = `${openCount} of 3 revealed`;
+                }
+            } catch (err) {
+                console.error('Error toggling card:', err);
+            }
+        }
+
+        /**
+         * Seamless Linked Page Navigation (#home <-> #restricted)
+         */
+        function renderRoute(viewName) {
+            const homeView = document.getElementById('homeView');
+            const restrictedView = document.getElementById('restrictedView');
+
+            if (viewName === 'restricted') {
+                homeView.classList.add('hidden');
+                restrictedView.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                triggerPulseParticles(window.innerWidth / 2, window.innerHeight * 0.35, 22);
+            } else {
+                restrictedView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function navigateTo(viewName, event) {
+            if (event) {
+                event.preventDefault();
+            }
+            const targetHash = viewName === 'restricted' ? '#restricted' : '#home';
+            if (window.location.hash !== targetHash) {
+                history.pushState({ view: viewName }, '', targetHash);
+            }
+            renderRoute(viewName);
+        }
+
+        window.addEventListener('hashchange', () => {
+            renderRoute(window.location.hash === '#restricted' ? 'restricted' : 'home');
+        });
+
+        window.addEventListener('popstate', () => {
+            renderRoute(window.location.hash === '#restricted' ? 'restricted' : 'home');
+        });
+
+        /**
+         * Ambient Sapphire Starlight Canvas (Retina / High-DPI scaled)
+         */
+        const canvas = document.getElementById('starlightCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let pulseParticles = [];
+        let viewWidth = window.innerWidth;
+        let viewHeight = window.innerHeight;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            viewWidth = window.innerWidth;
+            viewHeight = window.innerHeight;
+            canvas.width = viewWidth * dpr;
+            canvas.height = viewHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(50, Math.floor((viewWidth * viewHeight) / 16500));
+            const shades = [
+                'rgba(59, 130, 246, ',   // Sapphire #3b82f6
+                'rgba(96, 165, 250, ',   // Ice Sapphire #60a5fa
+                'rgba(147, 197, 253, ',  // Ice Blue #93c5fd
+                'rgba(29, 78, 216, '     // Deep Royal Blue
+            ];
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * viewWidth,
+                    y: Math.random() * viewHeight,
+                    radius: Math.random() * 1.6 + 0.5,
+                    vx: (Math.random() - 0.5) * 0.18,
+                    vy: -Math.random() * 0.22 - 0.05,
+                    alpha: Math.random() * 0.55 + 0.15,
+                    pulseSpeed: Math.random() * 0.015 + 0.005,
+                    phase: Math.random() * Math.PI * 2,
+                    colorBase: shades[Math.floor(Math.random() * shades.length)]
+                });
+            }
+        }
+
+        function triggerPulseParticles(x, y, amount) {
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 1.4 + 0.4;
+                pulseParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.4,
+                    radius: Math.random() * 2 + 1,
+                    life: 1.0,
+                    decay: Math.random() * 0.018 + 0.012
+                });
+            }
+        }
+
+        function animateStarlight() {
+            ctx.clearRect(0, 0, viewWidth, viewHeight);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.phase += p.pulseSpeed;
+
+                if (p.y < -10) p.y = viewHeight + 10;
+                if (p.x < -10) p.x = viewWidth + 10;
+                if (p.x > viewWidth + 10) p.x = -10;
+
+                const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `${p.colorBase}${currentAlpha.toFixed(3)})`;
+                ctx.fill();
+            }
+
+            for (let i = pulseParticles.length - 1; i >= 0; i--) {
+                const sp = pulseParticles[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.life -= sp.decay;
+
+                if (sp.life <= 0) {
+                    pulseParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(96, 165, 250, ${(sp.life * 0.8).toFixed(3)})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animateStarlight);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            initParticles();
+            animateStarlight();
+
+            if (window.location.hash === '#restricted') {
+                renderRoute('restricted');
+            }
+        });
+    </script>
+</body>
+</html>
